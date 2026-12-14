@@ -1,0 +1,157 @@
+{
+  "vehicle": {
+    "gear": "P",
+    "speed": 0,
+    "ignition": true,
+    "outside_block": false,
+    "ventilation": false,
+    "defog": false,
+    "auto_seat": false,
+    "ambient_brightness": 5,
+    "ambient_color": "청록",
+    "escort": true,
+    "wireless_charge": true,
+    "rear_wiper": true
+  },
+  "bluetooth": {
+    "devices": [
+      {
+        "id": "BT01",
+        "name": "Galaxy S23",
+        "phone": true,
+        "audio": true,
+        "last_seen_days": 0
+      },
+      {
+        "id": "BT02",
+        "name": "Galaxy S10",
+        "phone": false,
+        "audio": false,
+        "last_seen_days": 180
+      },
+      {
+        "id": "BT03",
+        "name": "iPhone 13",
+        "phone": false,
+        "audio": false,
+        "last_seen_days": 3
+      }
+    ]
+  },
+  "auth": {
+    "profile_linked": false,
+    "connect_active": false,
+    "authenticated": false
+  },
+  "runtime": {
+    "revision": 0,
+    "nav_speaking": false,
+    "call_active": false,
+    "destination_set": false,
+    "projection_active": false,
+    "media_screen_seconds": 0,
+    "map_drag_seconds": 0,
+    "screen": "home",
+    "startup_reduce_threshold": 20,
+    "rear_sleep_front_limit": 15
+  },
+  "audio": {
+    "speed_volume": "보통",
+    "auto_reduce": false,
+    "fader": 0,
+    "balance": 0,
+    "treble": 0,
+    "mid": 0,
+    "bass": 0,
+    "nav_priority": false,
+    "nav_during_call": false,
+    "nav_pause": false,
+    "weather": false,
+    "nav_volume": 12,
+    "voice_volume": 12,
+    "radio_quality": "보통",
+    "rear_sleep": false,
+    "playing": false,
+    "volume": 12,
+    "source": "FM",
+    "fm": 90.7
+  },
+  "connection": {
+    "message_alert": true,
+    "message_filter": false,
+    "privacy": false,
+    "auto_audio": true,
+    "android_auto": true,
+    "carplay": true,
+    "vehicle_name": "Sportage",
+    "auto_reply": "운전 중입니다"
+  },
+  "climate": {
+    "ac": false,
+    "sync": true,
+    "driver_temp": 23,
+    "passenger_temp": 23,
+    "fan": 3,
+    "auto": true,
+    "recirculate": false,
+    "driver_heater": 0,
+    "passenger_heater": 0
+  },
+  "tailgate": {
+    "enabled": true,
+    "speed": "빠르게",
+    "height": "완전열림",
+    "smart": false,
+    "open": false,
+    "custom_height_saved": false
+  },
+  "nav": {
+    "map_view": "주행 방향 2D",
+    "buildings": true,
+    "auto_scale": true,
+    "font_size": "보통",
+    "theme": "기본",
+    "auto_return": 0,
+    "location_return": true,
+    "save_recent": true,
+    "recent_popup": false
+  },
+  "voice": {
+    "wake": false,
+    "sensitivity": 2,
+    "speed": "보통",
+    "style": "상세"
+  },
+  "layout": {
+    "standby": "시계",
+    "split": true,
+    "gauge": "기본",
+    "graphics": "기본"
+  },
+  "display": {
+    "auto_brightness": true,
+    "brightness": 5,
+    "blue_light": "끄기"
+  },
+  "profile": {
+    "name": "게스트"
+  },
+  "cluster": {
+    "welcome": true,
+    "wiper_light": true,
+    "road_sign": true
+  },
+  "general": {
+    "auto_time": true,
+    "clock": "12시간",
+    "language": "한국어",
+    "temp_unit": "°C",
+    "pressure_unit": "psi",
+    "economy_unit": "km/L",
+    "no_autoplay": false,
+    "keep_media": false
+  },
+  "privacy": {
+    "valet": false
+  }
+}
