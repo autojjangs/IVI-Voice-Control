@@ -1,0 +1,5 @@
+﻿task,method,complete,first_n,first_success,first_pct,first_wrong,first_clarify,first_blocked,first_bad_json,all_success,all_n,median_ms,mean_ms,p95_ms,slm_calls,slm_call_pct,mean_prompt_tokens_per_call,mean_completion_tokens_per_call
+블루투스,M1,True,25,13,52.0,3,9,0,0,65,125,0.908,1.066,2.106,0,0.0,,
+음량·공조,M1,True,25,13,52.0,0,12,0,0,65,125,0.809,1.063,2.988,0,0.0,,
+후석 취침,M1,True,25,5,20.0,0,20,0,0,25,125,0.595,0.722,1.565,0,0.0,,
+복합 명령,M1,True,25,13,52.0,2,10,0,0,65,125,0.927,1.028,1.793,0,0.0,,

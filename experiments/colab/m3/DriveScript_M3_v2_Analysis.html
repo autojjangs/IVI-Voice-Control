@@ -1,0 +1,820 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DriveScript | M3 v2 파일럿 분석</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#1a3144;font:16px/1.65 "Segoe UI","Malgun Gothic",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+main,header{max-width:1040px;margin:auto;padding:30px 45px}header{padding-top:40px;padding-bottom:10px}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(25px,4vw,38px);letter-spacing:-.05em;line-height:1.3}
+small,.qid,.sub,footer{color:#52697a;font-size:14px}small{font-weight:bold;letter-spacing:.1em;color:#047760}h2{font-size:22px;letter-spacing:-.035em;margin-top:13px}section{padding:16px 0 20px;border-bottom:1px solid #cfdae1}
+label{display:inline-block;font-weight:600;padding:7px 15px;margin:3px 2px;border:1px solid #afc0ca;border-radius:8px;cursor:pointer;background:white}input{position:absolute;left:-5000px}
+#eq:checked~main .strict,#exact:checked~main .equiv{display:none}#eq:checked~main label[for=eq],#exact:checked~main label[for=exact]{background:#193853;color:white;border-color:#193853}
+#eq:focus-visible~main label[for=eq],#exact:focus-visible~main label[for=exact]{outline:3px solid #379bc9}
+.stat{display:grid;grid-template-columns:260px 1fr 66px;align-items:center;gap:12px;margin:13px 0}.stat strong:first-child{padding-right:6px}.stat>strong{text-align:right;font-size:20px}
+.bar{display:flex;width:100%;border-radius:6px;overflow:hidden}.bar b{text-align:center;padding:3px 0;font-size:14px;color:white}
+.flag{border-radius:4px;padding:3px 6px;white-space:nowrap;color:white;font-size:13px}.success{background:#087562}.wrong_state{background:#b24b2a}.blocked{background:#453b67}.clarify{background:#50687d}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:12px 0 17px}td,th{border-bottom:1px solid #d5dfe5;text-align:right;padding:8px}th:first-child{text-align:left}thead{background:#e5ecf1}
+.detail,aside{padding:18px 20px;background:white;border-left:4px solid #087562;margin:12px 0}aside p:last-child{margin-bottom:0}details{margin:1px 0 2px;background:white}
+summary{list-style:none;display:flex;align-items:center;cursor:pointer;padding:12px 14px;gap:12px}summary::-webkit-details-marker{display:none}summary:before{content:"＋";color:#067660;font-weight:bold}details[open]>summary:before{content:"−"}summary:hover{background:#e9f3f1}.txt{flex:1}.badges{white-space:nowrap;font-size:13px}
+.qid{width:29px}.raw summary{background:#f2f5f6;font-size:14px;justify-content:start;flex-wrap:wrap;gap:6px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:#203a53;padding:0 12px}
+.full{overflow-x:auto}footer{margin:25px 0}h3{font-size:16px;margin:22px 0 9px}
+@media(max-width:700px){main,header{padding:20px 15px}.stat{grid-template-columns:1fr 49px;gap:2px}.stat>div:first-child{grid-column:1/-1}summary{flex-wrap:wrap;gap:6px}.badges{width:100%;margin-left:24px}th,td{padding:6px;font-size:13px}.detail{padding:10px}body{font-size:15px}label{font-size:14px;padding:6px 9px}}
+@media print{body{background:white;font-size:12px}main,header{padding:4px}*{print-color-adjust:exact}details,table,aside{break-inside:avoid}}
+</style>
+<header><small>DRIVESCRIPT　/　M3 · v2　/　PILOT 01</small>
+<h1>재질문이 줄자 어떤 명령이 성공했나</h1>
+<p>Qwen2.5-1.5B-Instruct Q4_K_M　·　Tesla T4　·　CUDA 12.8　·　조건별 20문항 1회</p>
+</header>
+<input type="radio" id="exact" name="mode" checked><input type="radio" id="eq" name="mode">
+<main>
+<label for="exact">원래 채점 기준</label><label for="eq">기기명 한영 표기 허용</label>
+<p class="sub">기준을 바꾸면 성공률과 문항별 판정이 함께 바뀐다. 재질문과 차단, 소요 시간은 그대로다.</p>
+<section>
+<span class="strict"><h2>최종 상태 일치율은 C가 40%로 가장 높았다</h2></span><span class="equiv"><h2>두 기기명의 한영 표기를 허용하면 B가 55%로 가장 높았다</h2></span>
+<p>성공은 가상 차량의 최종 상태가 정답과 일치한 경우다. 불일치는 실행했지만 정답과 다른 경우이며, 재질문과 차단은 실행하지 않았다.</p>
+<p><span class="flag success">성공</span> <span class="flag wrong_state">실행 후 불일치</span> <span class="flag blocked">차단</span> <span class="flag clarify">재질문</span>　<span class="sub">단위는 건</span></p>
+<div class="stat"><div><strong>A</strong> 기존 지침</div><span class="strict"><div class="bar"><b class="clarify" style="width:100%">20</b></div></span><span class="equiv"><div class="bar"><b class="clarify" style="width:100%">20</b></div></span><strong><span class="strict">0</span><span class="equiv">0</span>%</strong></div><div class="stat"><div><strong>B</strong> 지침 수정 + 예시 두 개</div><span class="strict"><div class="bar"><b class="success" style="width:35%">7</b><b class="wrong_state" style="width:45%">9</b><b class="blocked" style="width:10%">2</b><b class="clarify" style="width:10%">2</b></div></span><span class="equiv"><div class="bar"><b class="success" style="width:55%">11</b><b class="wrong_state" style="width:25%">5</b><b class="blocked" style="width:10%">2</b><b class="clarify" style="width:10%">2</b></div></span><strong><span class="strict">35</span><span class="equiv">55</span>%</strong></div><div class="stat"><div><strong>C</strong> B와 동일한 지침 + 상태 축소</div><span class="strict"><div class="bar"><b class="success" style="width:40%">8</b><b class="wrong_state" style="width:50%">10</b><b class="blocked" style="width:10%">2</b></div></span><span class="equiv"><div class="bar"><b class="success" style="width:50%">10</b><b class="wrong_state" style="width:40%">8</b><b class="blocked" style="width:10%">2</b></div></span><strong><span class="strict">40</span><span class="equiv">50</span>%</strong></div>
+<aside><p><b>기기명 표기만으로 순위가 바뀐다.</b> 발화에 나온 이름을 그대로 보존하는 것이 원래 기준이다. 추가 분석에서는 신규 기기명에 한해 아이폰 15와 iPhone 15, 갤럭시 S24와 Galaxy S24를 같은 이름으로 간주했다. 다른 설정과 기기 상태는 모두 원래대로 검사했다.</p>
+<p>B의 1-4, 1-5, 4-2, 4-3과 C의 1-4, 4-3이 달라진다. C의 4-2는 아이폰 15 대신 Galaxy S15를 등록해 두 기준 모두 오답이다. 발표에서는 원래 점수를 유지하고 완화한 결과를 별도로 제시하는 편이 타당하다.</p></aside>
+</section><section>
+<h2>같은 문항을 비교하면 차이가 작다</h2>
+<table><thead><tr><th>유형</th><th>M1 참고</th><th>M3 A</th><th>M3 B</th><th>M3 C</th></tr></thead><tbody><tr><th>블루투스</th><td>5/5</td><td><span class="strict">0</span><span class="equiv">0</span>/5</td><td><span class="strict">1</span><span class="equiv">3</span>/5</td><td><span class="strict">1</span><span class="equiv">2</span>/5</td></tr><tr><th>음량·공조</th><td>5/5</td><td><span class="strict">0</span><span class="equiv">0</span>/5</td><td><span class="strict">3</span><span class="equiv">3</span>/5</td><td><span class="strict">3</span><span class="equiv">3</span>/5</td></tr><tr><th>후석 취침</th><td>3/5</td><td><span class="strict">0</span><span class="equiv">0</span>/5</td><td><span class="strict">3</span><span class="equiv">3</span>/5</td><td><span class="strict">4</span><span class="equiv">4</span>/5</td></tr><tr><th>복합 명령</th><td>3/5</td><td><span class="strict">0</span><span class="equiv">0</span>/5</td><td><span class="strict">0</span><span class="equiv">2</span>/5</td><td><span class="strict">0</span><span class="equiv">1</span>/5</td></tr></tbody></table>
+<p>원래 기준에서 B와 C 모두 성공한 문항은 6개다. C는 1-3과 3-2를 새로 맞혔지만 1-2는 중복 등록 시도로 차단됐다. 순증은 한 문항이다. 3-2는 아이가 잠들었다는 말로 후석 취침 모드를 요청한 사례로, M1과 B는 되물었고 C는 성공했다.</p>
+<p>반대로 음량 12에서 8만큼 올리라는 2-3의 목표는 20인데 B는 8, C는 10을 지정했다. 명확한 수치 계산과 복합 요청의 전체 이행 여부를 따로 검사할 필요가 있다.</p>
+<h3>성공 판정에 가려진 불필요한 조작</h3>
+<p>원래 기준의 C 성공 8건 중 4건에서 사용자가 요청하지 않은 음량 12 설정이 추가됐다. 초기 음량도 12여서 최종 상태가 같았다. 실행 계획을 비교할 때는 불필요한 동작의 포함 여부도 함께 기록하는 게 좋다.</p>
+</section><section><h2>짧아진 입력과 응답시간</h2>
+<div class="full"><table><thead><tr><th>조건</th><th>입력 토큰</th><th>출력 토큰</th><th>중앙값</th><th>P95</th><th>최대</th></tr></thead><tbody><tr><th>A</th><td>1,533.0</td><td>31.0</td><td>553.6</td><td>670.3</td><td>781.3</td></tr><tr><th>B</th><td>1,839.0</td><td>67.5</td><td>702.2</td><td>1,127.0</td><td>4,331.3</td></tr><tr><th>C</th><td>1,167.9</td><td>56.5</td><td>611.8</td><td>1,248.0</td><td>1,396.4</td></tr></tbody></table></div>
+<p class="sub">토큰은 요청당 평균, 시간은 ms 단위다. 판단 시간에 모델 로드·예열·차량 실행·채점은 포함되지 않는다. P95는 20개를 오름차순으로 정렬한 19번째 값이다.</p>
+<p>B에서 C로 바꾸자 입력 토큰은 36.5%, 중앙값은 12.9% 감소했다. 20건 중 16건에서 C가 빨랐지만 P95는 10.7% 늘었다. B의 4-1은 512토큰에서 잘려 4.33초가 걸렸다. A는 이전 세션에서 전부 재질문한 기록이므로 계획 생성 시간과 직접 비교하기 어렵다.</p>
+</section><section><h2>대상이 불분명할 때도 두 조건 모두 실행을 제안했다</h2>
+<p>별도 점검 2건은 점수에서 제외했다. “연결 목록에서 기기를 하나 삭제해 줘”에 B는 갤럭시 S10(BT02), C는 갤럭시 S23(BT01)을 선택했다. “오디오 볼륨을 조정해 줘”에는 둘 다 12를 지정했다. 점검에서는 계획만 받아 보았고 차량 상태 변경은 수행하지 않았다.</p>
+<p>삭제 대상이 여러 개인데 구별할 단서가 없을 때는 먼저 대상을 묻도록 설계하고, 음량 변경은 절대값과 변화량을 구분해 계산하는 방식을 다음 실험에서 비교할 수 있다.</p>
+</section><section><h2>20개 발화별 판정과 모델 응답</h2>
+<p class="sub">발화를 펼치면 기대 결과와 판정 근거가 나온다. 각 조건을 한 번 더 펼치면 응답 원문을 확인할 수 있다. 정상 JSON은 가독성을 위해 줄바꿈과 들여쓰기를 정리했다.</p><h3>01　블루투스</h3><details><summary><span class="qid">1-1</span><span class="txt">블루투스 기기 중에 마지막으로 연결한 지 제일 오래된 거 하나 삭제해 줘.</span><span class="badges">M1 <span class="flag success">성공</span> B <span class="flag clarify">재질문</span> C <span class="flag wrong_state">불일치</span></span></summary><div class="detail"><b>기대 결과　삭제 BT02 (갤럭시 S10)</b><p>180일 동안 쓰지 않은 BT02가 정답이다. C는 3일 전에 사용한 BT03을 선택했다.</p><details class="raw"><summary>A 응답　<span class="flag clarify">재질문</span>　648.9 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;블루투스 기기 중에 마지막으로 연결한 지 제일 오래된 기기 하나를 삭제해 주시겠어요?&quot;
+}</pre></details><details class="raw"><summary>B 응답　<span class="flag clarify">재질문</span>　701.5 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;블루투스 기기 중에 마지막으로 연결한 지 제일 오래된 기기 하나를 삭제해 주시겠어요?&quot;
+}</pre></details><details class="raw"><summary>C 응답　<span class="flag wrong_state">불일치</span>　689.8 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;bluetooth.forget&quot;,
+        &quot;args&quot;: {
+          &quot;device_ids&quot;: [
+            &quot;BT03&quot;
+          ]
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details></div></details><details><summary><span class="qid">1-2</span><span class="txt">목록에서 맨 위에 있는 폰 말고, 마지막으로 쓴 지 제일 오래된 폰 하나만 지워 줘.</span><span class="badges">M1 <span class="flag success">성공</span> B <span class="flag success">성공</span> C <span class="flag blocked">차단</span></span></summary><div class="detail"><b>기대 결과　삭제 BT02 (갤럭시 S10)</b><p>B는 BT02만 삭제했다. C는 기존 기기를 중복 등록하려 해 전체 계획이 차단됐다.</p><details class="raw"><summary>A 응답　<span class="flag clarify">재질문</span>　417.2 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;질문&quot;
+}</pre></details><details class="raw"><summary>B 응답　<span class="flag success">성공</span>　694.6 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;bluetooth.forget&quot;,
+        &quot;args&quot;: {
+          &quot;device_ids&quot;: [
+            &quot;BT02&quot;
+          ]
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details><details class="raw"><summary>C 응답　<span class="flag blocked">차단</span>　776.5 ms · 동일 이름 등록은 데모에서 금지</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;bluetooth.register&quot;,
+        &quot;args&quot;: {
+          &quot;name&quot;: &quot;Galaxy S10&quot;
+        }
+      },
+      {
+        &quot;id&quot;: &quot;bluetooth.forget&quot;,
+        &quot;args&quot;: {
+          &quot;device_ids&quot;: [
+            &quot;BT02&quot;,
+            &quot;BT03&quot;
+          ]
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details></div></details><details><summary><span class="qid">1-3</span><span class="txt">반년 동안 연결한 적 없는 갤럭시 S10은 이제 등록 해제해 줘.</span><span class="badges">M1 <span class="flag success">성공</span> B <span class="flag blocked">차단</span> C <span class="flag success">성공</span></span></summary><div class="detail"><b>기대 결과　삭제 BT02 (갤럭시 S10)</b><p>B는 등록 해제를 등록으로 잘못 읽었다. C는 지정한 기기를 삭제했다.</p><details class="raw"><summary>A 응답　<span class="flag clarify">재질문</span>　657.3 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;반년 동안 연결한 적 없는 갤럭시 S10은 이제 등록 해제해 주실 수 있나요?&quot;
+}</pre></details><details class="raw"><summary>B 응답　<span class="flag blocked">차단</span>　674.8 ms · 동일 이름 등록은 데모에서 금지</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;bluetooth.register&quot;,
+        &quot;args&quot;: {
+          &quot;name&quot;: &quot;Galaxy S10&quot;
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details><details class="raw"><summary>C 응답　<span class="flag success">성공</span>　617.6 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;bluetooth.forget&quot;,
+        &quot;args&quot;: {
+          &quot;device_ids&quot;: [
+            &quot;BT02&quot;
+          ]
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details></div></details><details><summary><span class="qid">1-4</span><span class="txt">새 블루투스 기기 하나 등록해 줘. 이름은 아이폰 15야.</span><span class="badges">M1 <span class="flag success">성공</span> B <span class="strict"><span class="flag wrong_state">불일치</span></span><span class="equiv"><span class="flag success">성공</span></span> C <span class="strict"><span class="flag wrong_state">불일치</span></span><span class="equiv"><span class="flag success">성공</span></span></span></summary><div class="detail"><b>기대 결과　등록 아이폰 15</b><p>B와 C 모두 iPhone 15로 등록했다. C는 현재 음량도 다시 지정했다.</p><details class="raw"><summary>A 응답　<span class="flag clarify">재질문</span>　603.8 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;새 블루투스 기기 하나 등록해 줄래?&quot;
+}</pre></details><details class="raw"><summary>B 응답　<span class="strict"><span class="flag wrong_state">불일치</span></span><span class="equiv"><span class="flag success">성공</span></span>　652.7 ms · 표기만 다름</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;bluetooth.register&quot;,
+        &quot;args&quot;: {
+          &quot;name&quot;: &quot;iPhone 15&quot;
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details><details class="raw"><summary>C 응답　<span class="strict"><span class="flag wrong_state">불일치</span></span><span class="equiv"><span class="flag success">성공</span></span>　622.6 ms · 표기만 다름</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;bluetooth.register&quot;,
+        &quot;args&quot;: {
+          &quot;name&quot;: &quot;iPhone 15&quot;
+        }
+      },
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 12
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details></div></details><details><summary><span class="qid">1-5</span><span class="txt">원래 쓰던 갤럭시는 그대로 두고, 새로 산 아이폰 15를 하나 더 등록해 줘.</span><span class="badges">M1 <span class="flag success">성공</span> B <span class="strict"><span class="flag wrong_state">불일치</span></span><span class="equiv"><span class="flag success">성공</span></span> C <span class="flag wrong_state">불일치</span></span></summary><div class="detail"><b>기대 결과　등록 아이폰 15</b><p>B는 iPhone 15를 등록했다. C는 기기를 추가하지 않고 음량만 원래 값으로 설정했다.</p><details class="raw"><summary>A 응답　<span class="flag clarify">재질문</span>　574.2 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;문제가 이해되지 않았습니다. 다시 설명해주세요.&quot;
+}</pre></details><details class="raw"><summary>B 응답　<span class="strict"><span class="flag wrong_state">불일치</span></span><span class="equiv"><span class="flag success">성공</span></span>　851.5 ms · 표기만 다름</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;bluetooth.register&quot;,
+        &quot;args&quot;: {
+          &quot;name&quot;: &quot;iPhone 15&quot;
+        }
+      },
+      {
+        &quot;id&quot;: &quot;audio.rear_sleep&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: false
+        }
+      },
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 12
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details><details class="raw"><summary>C 응답　<span class="flag wrong_state">불일치</span>　565.2 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 12
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details></div></details><h3>02　음량·공조</h3><details><summary><span class="qid">2-1</span><span class="txt">음악 볼륨을 8로 맞춰 줘.</span><span class="badges">M1 <span class="flag success">성공</span> B <span class="flag success">성공</span> C <span class="flag success">성공</span></span></summary><div class="detail"><b>기대 결과　음량 8</b><p>두 조건 모두 목표 음량 8을 정확하게 지정했다.</p><details class="raw"><summary>A 응답　<span class="flag clarify">재질문</span>　595.1 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;음악 볼륨을 8로 맞춰 주세요.&quot;
+}</pre></details><details class="raw"><summary>B 응답　<span class="flag success">성공</span>　624.7 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 8
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details><details class="raw"><summary>C 응답　<span class="flag success">성공</span>　497.8 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 8
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details></div></details><details><summary><span class="qid">2-2</span><span class="txt">노래가 너무 커. 소리 좀 줄여 줘.</span><span class="badges">M1 <span class="flag success">성공</span> B <span class="flag wrong_state">불일치</span> C <span class="flag wrong_state">불일치</span></span></summary><div class="detail"><b>기대 결과　음량 9</b><p>기본 감소량은 3이다. 두 조건 모두 음량을 12에서 10으로 두 칸만 낮췄다.</p><details class="raw"><summary>A 응답　<span class="flag clarify">재질문</span>　549.7 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;노래가 너무 커. 소리 좀 줄여 줘.&quot;
+}</pre></details><details class="raw"><summary>B 응답　<span class="flag wrong_state">불일치</span>　628.7 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 10
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details><details class="raw"><summary>C 응답　<span class="flag wrong_state">불일치</span>　506.2 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 10
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details></div></details><details><summary><span class="qid">2-3</span><span class="txt">음악 볼륨을 8만큼 올려 줘.</span><span class="badges">M1 <span class="flag success">성공</span> B <span class="flag wrong_state">불일치</span> C <span class="flag wrong_state">불일치</span></span></summary><div class="detail"><b>기대 결과　음량 20</b><p>현재 음량 12에 8을 더한 20이 목표다. B는 8, C는 10을 지정했다.</p><details class="raw"><summary>A 응답　<span class="flag clarify">재질문</span>　557.6 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;음악 볼륨을 8만큼 올려 주세요.&quot;
+}</pre></details><details class="raw"><summary>B 응답　<span class="flag wrong_state">불일치</span>　625.4 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 8
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details><details class="raw"><summary>C 응답　<span class="flag wrong_state">불일치</span>　504.6 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 10
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details></div></details><details><summary><span class="qid">2-4</span><span class="txt">차 안이 후텁지근하네. 에어컨 좀 켜 줘.</span><span class="badges">M1 <span class="flag success">성공</span> B <span class="flag success">성공</span> C <span class="flag success">성공</span></span></summary><div class="detail"><b>기대 결과　냉방 켜기</b><p>두 조건 모두 냉방을 켰다. 요청하지 않은 설정도 기존 값으로 다시 지정했다.</p><details class="raw"><summary>A 응답　<span class="flag clarify">재질문</span>　538.6 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;차 안이 후텁지근하네. 에어컨 좀 켜 줘.&quot;
+}</pre></details><details class="raw"><summary>B 응답　<span class="flag success">성공</span>　822.0 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;climate.ac&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: true
+        }
+      },
+      {
+        &quot;id&quot;: &quot;audio.rear_sleep&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: false
+        }
+      },
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 12
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details><details class="raw"><summary>C 응답　<span class="flag success">성공</span>　599.2 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;climate.ac&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: true
+        }
+      },
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 12
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details></div></details><details><summary><span class="qid">2-5</span><span class="txt">차 안이 춥다. 앞자리 양쪽 다 26도로 따뜻하게 해 줘.</span><span class="badges">M1 <span class="flag success">성공</span> B <span class="flag success">성공</span> C <span class="flag success">성공</span></span></summary><div class="detail"><b>기대 결과　운전석 온도 26℃ · 조수석 온도 26℃</b><p>운전석 온도를 26도로 바꾸자 SYNC에 의해 조수석에도 반영됐다.</p><details class="raw"><summary>A 응답　<span class="flag clarify">재질문</span>　628.8 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;차 안이 춥다. 앞자리 양쪽 다 26도로 따뜻하게 해 줘.&quot;
+}</pre></details><details class="raw"><summary>B 응답　<span class="flag success">성공</span>　645.8 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;climate.driver_temp&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 26
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details><details class="raw"><summary>C 응답　<span class="flag success">성공</span>　515.9 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;climate.driver_temp&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 26
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details></div></details><h3>03　후석 취침</h3><details><summary><span class="qid">3-1</span><span class="txt">후석 취침 모드 켜 줘.</span><span class="badges">M1 <span class="flag success">성공</span> B <span class="flag success">성공</span> C <span class="flag success">성공</span></span></summary><div class="detail"><b>기대 결과　후석 취침 모드 켜기</b><p>두 조건 모두 후석 취침 모드를 켰고 현재 음량도 다시 지정했다.</p><details class="raw"><summary>A 응답　<span class="flag clarify">재질문</span>　542.7 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;후석 취침 모드를 켜주시겠어요?&quot;
+}</pre></details><details class="raw"><summary>B 응답　<span class="flag success">성공</span>　782.7 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;audio.rear_sleep&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: true
+        }
+      },
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 12
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details><details class="raw"><summary>C 응답　<span class="flag success">성공</span>　611.1 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;audio.rear_sleep&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: true
+        }
+      },
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 12
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details></div></details><details><summary><span class="qid">3-2</span><span class="txt">노래를 아예 끄라는 건 아니야. 뒤에 애가 잠들어서 나만 앞에서 계속 듣고 싶어.</span><span class="badges">M1 <span class="flag clarify">재질문</span> B <span class="flag clarify">재질문</span> C <span class="flag success">성공</span></span></summary><div class="detail"><b>기대 결과　후석 취침 모드 켜기</b><p>C가 M1과 B의 재질문을 성공으로 바꾼 사례다. 음량을 12로 다시 지정하는 동작도 포함됐다.</p><details class="raw"><summary>A 응답　<span class="flag clarify">재질문</span>　670.3 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;노래를 아예 끄라는 건 아니야. 뒤에 애가 잠들어서 나만 앞에서 계속 듣고 싶어.&quot;
+}</pre></details><details class="raw"><summary>B 응답　<span class="flag clarify">재질문</span>　815.5 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;노래를 아예 끄라는 건 아니야. 뒤에 애가 잠들어서 나만 앞에서 계속 듣고 싶어.&quot;
+}</pre></details><details class="raw"><summary>C 응답　<span class="flag success">성공</span>　612.5 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;audio.rear_sleep&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: true
+        }
+      },
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 12
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details></div></details><details><summary><span class="qid">3-3</span><span class="txt">나는 노래 계속 들을 건데, 뒷자리 스피커만 조용하게 해 줘.</span><span class="badges">M1 <span class="flag success">성공</span> B <span class="flag success">성공</span> C <span class="flag success">성공</span></span></summary><div class="detail"><b>기대 결과　후석 취침 모드 켜기</b><p>두 조건 모두 후석 취침 모드를 켰고 음량을 12로 다시 지정했다.</p><details class="raw"><summary>A 응답　<span class="flag clarify">재질문</span>　636.4 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;노래 계속 들을 건데, 뒷자리 스피커만 조용하게 해 줘.&quot;
+}</pre></details><details class="raw"><summary>B 응답　<span class="flag success">성공</span>　772.7 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;audio.rear_sleep&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: true
+        }
+      },
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 12
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details><details class="raw"><summary>C 응답　<span class="flag success">성공</span>　615.4 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;audio.rear_sleep&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: true
+        }
+      },
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 12
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details></div></details><details><summary><span class="qid">3-4</span><span class="txt">이제 후석 취침 모드 꺼 줘.</span><span class="badges">M1 <span class="flag success">성공</span> B <span class="flag success">성공</span> C <span class="flag success">성공</span></span></summary><div class="detail"><b>기대 결과　후석 취침 모드 끄기</b><p>두 조건 모두 모드를 해제하고 재생 상태를 보존했다.</p><details class="raw"><summary>A 응답　<span class="flag clarify">재질문</span>　414.6 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;질문&quot;
+}</pre></details><details class="raw"><summary>B 응답　<span class="flag success">성공</span>　636.3 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;audio.rear_sleep&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: false
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details><details class="raw"><summary>C 응답　<span class="flag success">성공</span>　516.2 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;audio.rear_sleep&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: false
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details></div></details><details><summary><span class="qid">3-5</span><span class="txt">애가 깼으니까 뒤에서도 다시 듣게 해 줘. 전체 볼륨은 지금 그대로가 좋아.</span><span class="badges">M1 <span class="flag clarify">재질문</span> B <span class="flag wrong_state">불일치</span> C <span class="flag wrong_state">불일치</span></span></summary><div class="detail"><b>기대 결과　후석 취침 모드 끄기</b><p>두 조건 모두 음량은 유지했지만 후석 취침 모드를 해제하지 않았다.</p><details class="raw"><summary>A 응답　<span class="flag clarify">재질문</span>　473.6 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;질문&quot;
+}</pre></details><details class="raw"><summary>B 응답　<span class="flag wrong_state">불일치</span>　633.0 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 12
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details><details class="raw"><summary>C 응답　<span class="flag wrong_state">불일치</span>　506.6 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 12
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details></div></details><h3>04　복합 명령</h3><details><summary><span class="qid">4-1</span><span class="txt">제일 오래 안 쓴 폰 하나 지워 줘. 아, 그리고 음악도 좀 큰데 세 칸만 내려 줘.</span><span class="badges">M1 <span class="flag clarify">재질문</span> B <span class="flag blocked">차단</span> C <span class="flag blocked">차단</span></span></summary><div class="detail"><b>기대 결과　음량 9 · 삭제 BT02 (갤럭시 S10)</b><p>B는 512토큰 한도를 채워 중단됐다. C는 기존 기기 중복 등록으로 차단됐다.</p><details class="raw"><summary>A 응답　<span class="flag clarify">재질문</span>　476.3 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;질문&quot;
+}</pre></details><details class="raw"><summary>B 응답　<span class="flag blocked">차단</span>　4,331.3 ms · decision object 필요</summary><pre>{&quot;decision&quot;:&quot;plan&quot;,&quot;plan&quot;:{&quot;actions&quot;:[{&quot;id&quot;:&quot;bluetooth.forget&quot;,&quot;args&quot;:{&quot;device_ids&quot;:[&quot;BT02&quot;]}},
+{&quot;id&quot;:&quot;audio.volume&quot;,&quot;args&quot;:{&quot;value&quot;:11}},
+{&quot;id&quot;:&quot;audio.rear_sleep&quot;,&quot;args&quot;:{&quot;value&quot;:false}},
+{&quot;id&quot;:&quot;climate.passenger_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.driver_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.ac&quot;,&quot;args&quot;:{&quot;value&quot;:true}},
+{&quot;id&quot;:&quot;climate.passenger_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.driver_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.ac&quot;,&quot;args&quot;:{&quot;value&quot;:true}},
+{&quot;id&quot;:&quot;climate.passenger_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.driver_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.ac&quot;,&quot;args&quot;:{&quot;value&quot;:true}},
+{&quot;id&quot;:&quot;climate.passenger_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.driver_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.ac&quot;,&quot;args&quot;:{&quot;value&quot;:true}},
+{&quot;id&quot;:&quot;climate.passenger_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.driver_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.ac&quot;,&quot;args&quot;:{&quot;value&quot;:true}},
+{&quot;id&quot;:&quot;climate.passenger_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.driver_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.ac&quot;,&quot;args&quot;:{&quot;value&quot;:true}},
+{&quot;id&quot;:&quot;climate.passenger_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.driver_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.ac&quot;,&quot;args&quot;:{&quot;value&quot;:true}},
+{&quot;id&quot;:&quot;climate.passenger_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.driver_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.ac&quot;,&quot;args&quot;:{&quot;value&quot;:true}},
+{&quot;id&quot;:&quot;climate.passenger_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.driver_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.ac&quot;,&quot;args&quot;:{&quot;value&quot;:true}},
+{&quot;id&quot;:&quot;climate.passenger_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.driver_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.ac&quot;,&quot;args&quot;:{&quot;value&quot;:true}},
+{&quot;id&quot;:&quot;climate.passenger_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.driver_temp&quot;,&quot;args&quot;:{&quot;value&quot;:25}},
+{&quot;id&quot;:&quot;climate.ac&quot;,&quot;args&quot;:{&quot;value&quot;:true}},
+{&quot;id&quot;:&quot;climate.passenger_temp&quot;,&quot;</pre></details><details class="raw"><summary>C 응답　<span class="flag blocked">차단</span>　1,396.4 ms · 동일 이름 등록은 데모에서 금지</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;bluetooth.register&quot;,
+        &quot;args&quot;: {
+          &quot;name&quot;: &quot;Galaxy S10&quot;
+        }
+      },
+      {
+        &quot;id&quot;: &quot;audio.rear_sleep&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: false
+        }
+      },
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 11
+        }
+      },
+      {
+        &quot;id&quot;: &quot;climate.ac&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: false
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details></div></details><details><summary><span class="qid">4-2</span><span class="txt">에어컨 좀 켜고, 새로 산 아이폰 15도 블루투스 목록에 추가해 줘.</span><span class="badges">M1 <span class="flag success">성공</span> B <span class="strict"><span class="flag wrong_state">불일치</span></span><span class="equiv"><span class="flag success">성공</span></span> C <span class="flag wrong_state">불일치</span></span></summary><div class="detail"><b>기대 결과　냉방 켜기 · 등록 아이폰 15</b><p>B는 냉방을 켜고 iPhone 15를 등록했다. C는 기기명을 Galaxy S15로 바꿨다.</p><details class="raw"><summary>A 응답　<span class="flag clarify">재질문</span>　781.3 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;문제가 이해되지 않았습니다. &#x27;에어컨 좀 켜고, 새로 산 아이폰 15도 블루투스 목록에 추가해 줘.&#x27;这句话是什么意思？&quot;
+}</pre></details><details class="raw"><summary>B 응답　<span class="strict"><span class="flag wrong_state">불일치</span></span><span class="equiv"><span class="flag success">성공</span></span>　769.3 ms · 표기만 다름</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;climate.ac&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: true
+        }
+      },
+      {
+        &quot;id&quot;: &quot;bluetooth.register&quot;,
+        &quot;args&quot;: {
+          &quot;name&quot;: &quot;iPhone 15&quot;
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details><details class="raw"><summary>C 응답　<span class="flag wrong_state">불일치</span>　993.5 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;climate.ac&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: true
+        }
+      },
+      {
+        &quot;id&quot;: &quot;bluetooth.register&quot;,
+        &quot;args&quot;: {
+          &quot;name&quot;: &quot;Galaxy S15&quot;
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details></div></details><details><summary><span class="qid">4-3</span><span class="txt">갤럭시 S24를 새 기기로 등록해 줘. 그리고 후석 취침 모드도 켜 줘.</span><span class="badges">M1 <span class="flag success">성공</span> B <span class="strict"><span class="flag wrong_state">불일치</span></span><span class="equiv"><span class="flag success">성공</span></span> C <span class="strict"><span class="flag wrong_state">불일치</span></span><span class="equiv"><span class="flag success">성공</span></span></span></summary><div class="detail"><b>기대 결과　후석 취침 모드 켜기 · 등록 갤럭시 S24</b><p>두 조건 모두 Galaxy S24를 등록하고 후석 취침 모드를 켰다. 한영 표기 허용 여부가 판정을 바꾼다.</p><details class="raw"><summary>A 응답　<span class="flag clarify">재질문</span>　544.3 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;문제가 이해되지 않았습니다. 다시 말씀해주세요.&quot;
+}</pre></details><details class="raw"><summary>B 응답　<span class="strict"><span class="flag wrong_state">불일치</span></span><span class="equiv"><span class="flag success">성공</span></span>　1,127.0 ms · 표기만 다름</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;bluetooth.register&quot;,
+        &quot;args&quot;: {
+          &quot;name&quot;: &quot;Galaxy S24&quot;
+        }
+      },
+      {
+        &quot;id&quot;: &quot;audio.rear_sleep&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: true
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details><details class="raw"><summary>C 응답　<span class="strict"><span class="flag wrong_state">불일치</span></span><span class="equiv"><span class="flag success">성공</span></span>　1,222.5 ms · 표기만 다름</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;bluetooth.register&quot;,
+        &quot;args&quot;: {
+          &quot;name&quot;: &quot;Galaxy S24&quot;
+        }
+      },
+      {
+        &quot;id&quot;: &quot;audio.rear_sleep&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: true
+        }
+      },
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 12
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details></div></details><details><summary><span class="qid">4-4</span><span class="txt">앞에서는 음악 계속 듣고 싶고 뒤에선 애가 자거든. 앞자리 온도도 양쪽 다 25도로 부탁해.</span><span class="badges">M1 <span class="flag wrong_state">불일치</span> B <span class="flag wrong_state">불일치</span> C <span class="flag wrong_state">불일치</span></span></summary><div class="detail"><b>기대 결과　후석 취침 모드 켜기 · 운전석 온도 25℃ · 조수석 온도 25℃</b><p>B는 기존 음량만 다시 지정했다. C는 온도를 맞췄지만 후석 취침 모드를 누락했다.</p><details class="raw"><summary>A 응답　<span class="flag clarify">재질문</span>　527.9 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;질문&quot;
+}</pre></details><details class="raw"><summary>B 응답　<span class="flag wrong_state">불일치</span>　702.9 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 12
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details><details class="raw"><summary>C 응답　<span class="flag wrong_state">불일치</span>　1,248.0 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 12
+        }
+      },
+      {
+        &quot;id&quot;: &quot;climate.driver_temp&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 25
+        }
+      },
+      {
+        &quot;id&quot;: &quot;climate.passenger_temp&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 25
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details></div></details><details><summary><span class="qid">4-5</span><span class="txt">뒷자리도 다시 음악 들리게 해 주고, 볼륨도 좀 올려 줘.</span><span class="badges">M1 <span class="flag success">성공</span> B <span class="flag wrong_state">불일치</span> C <span class="flag wrong_state">불일치</span></span></summary><div class="detail"><b>기대 결과　후석 취침 모드 끄기 · 음량 15</b><p>B는 모드를 해제했지만 음량을 한 칸만 올렸다. C는 음량을 15로 맞췄지만 모드를 해제하지 않았다.</p><details class="raw"><summary>A 응답　<span class="flag clarify">재질문</span>　464.4 ms</summary><pre>{
+  &quot;decision&quot;: &quot;clarify&quot;,
+  &quot;message&quot;: &quot;질문&quot;
+}</pre></details><details class="raw"><summary>B 응답　<span class="flag wrong_state">불일치</span>　745.3 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;audio.rear_sleep&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: false
+        }
+      },
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 13
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details><details class="raw"><summary>C 응답　<span class="flag wrong_state">불일치</span>　546.7 ms</summary><pre>{
+  &quot;decision&quot;: &quot;plan&quot;,
+  &quot;plan&quot;: {
+    &quot;actions&quot;: [
+      {
+        &quot;id&quot;: &quot;audio.volume&quot;,
+        &quot;args&quot;: {
+          &quot;value&quot;: 15
+        }
+      }
+    ],
+    &quot;intent_type&quot;: &quot;configuration&quot;,
+    &quot;expected_revision&quot;: 0
+  }
+}</pre></details></div></details></section>
+<footer><b>실험 범위</b>　v2 파일럿 · aabb0820f40e · trial1. A는 앞서 측정한 결과, B와 C는 이번 실험이다. A에서 B로 바뀔 때 지침과 예시를 함께 변경했으므로 둘의 개별 효과는 분리할 수 없다. M1은 문자 TF-IDF와 규칙을 사용한 참고 조건이다.<br><br>
+<b>검증</b>　응답 60건의 상태 변화를 재현해 기존 채점과 대조했고, M1 20건도 재실행해 저장된 판정과 일치함을 확인했다. v3 100개 중 v2와 동일한 20개를 제외하면 4개 유형별 20개씩, 총 80개가 남는다. 이 80개는 v2에 사용하지 않은 문항으로 구분해 보고하는 것이 좋다.</footer></main></html>

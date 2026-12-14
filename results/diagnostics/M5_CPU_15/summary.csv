@@ -1,0 +1,2 @@
+﻿method,complete,first_n,first_success,first_pct,first_wrong,first_clarify,first_blocked,first_bad_json,all_success,all_n,median_ms,mean_ms,p95_ms,slm_calls,slm_call_pct,mean_prompt_tokens_per_call,mean_completion_tokens_per_call,first_executed,first_rule_n,first_slm_n,first_rule_success_pct,first_slm_success_pct,rule_p50_ms,slm_p50_ms,first_extra_volume,first_missing_ids_n,first_avg_candidates,all_pct
+M5,False,15,7,46.667,4,0,4,0,7,15,44635.62,38832.893,86781.679,11,73.333,1072.09,95.09,11,4,11,75.0,36.36,27.557,49170.464,1,0,5.07,46.67

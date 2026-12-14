@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DriveScript · 노트북 CPU 응답시간</title>
+<style>
+:root{font:16px/1.58 "Pretendard","Malgun Gothic",system-ui,sans-serif;color:#14283a;background:#f2f5f7;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0}main{max-width:1060px;margin:auto;padding:42px 38px 56px}
+header{border-top:4px solid #152f43;padding-top:18px}header b,header span{font-size:.78rem;letter-spacing:1px;color:#365369}header span{float:right}h1{font-size:clamp(1.9rem,4vw,2.85rem);line-height:1.2;letter-spacing:-1.7px;margin:28px 0 12px}
+h2{font-size:1.32rem;line-height:1.45;letter-spacing:-.5px;margin:0 0 8px}p{margin:0 0 15px}small,.muted{color:#506779;font-size:.875rem}
+section{padding:26px 30px;background:#fff;border:1px solid #dbe4eb;border-radius:14px;margin:22px 0}
+.key{display:grid;grid-template-columns:repeat(3,1fr);background:#142e43;color:white;gap:14px;border:0}
+.key>div{border-right:1px solid #395366}.key>div:last-child{border:0}.key strong{display:block;font-size:clamp(1.5rem,4vw,2.5rem);line-height:1.5;color:#fff}.key>div:last-child strong{color:#6ce0c4}.key span{color:#d6e4ed;font-size:.87rem}
+.bar{display:grid;grid-template-columns:186px 1fr 87px;align-items:center;gap:14px;margin:16px 0;font-size:.94rem}.bar>b{text-align:right}.track{display:flex;height:17px;border-radius:4px;overflow:hidden;background:#edf2f6}.track span{display:block;height:100%;background:#416fa3}.track .hot{background:#008369}.track .other{background:#7893ab}.track .generation{background:#db8827}
+details{border-top:1px solid #e1e9ef}summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}summary:hover{color:#00785e}summary:focus-visible{outline:3px solid #11775c;outline-offset:2px}
+summary{display:grid;grid-template-columns:54px 1fr 86px 82px 18px;gap:10px;align-items:center;padding:15px 0;font-size:.91rem}
+summary:after{content:"+";font-size:1.2rem;justify-self:end}details[open]>summary:after{content:"−"}summary>span:first-child{color:#597488}summary>b{text-align:right}summary>em{background:#fdf0df;color:#854213;border-radius:5px;text-align:center;font-size:.76rem;padding:3px 4px;font-style:normal}.ok{background:#e1f4ef;color:#066850}
+.detail{padding:15px 16px 17px;background:#f5f8fa;border-radius:8px;margin-bottom:18px}.detail p{font-size:.88rem}.detail p:last-child{margin:12px 0 0}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-size:.84rem}th,td{padding:9px 7px;border-bottom:1px solid #d8e4ea}th:first-child,td:first-child{text-align:left}th{color:#506779;font-size:.78rem}tr:last-child td{border:0}
+.callout{border-left:3px solid #008369;padding-left:14px;margin-top:20px;margin-bottom:2px}.legend{display:inline-block;height:10px;width:10px;background:#416fa3;margin-right:5px}.orange{background:#db8827;margin-left:15px}.sub{padding-bottom:6px}footer{font-size:.84rem;color:#455f72}footer p{margin-bottom:8px}
+@media(max-width:690px){main{padding:22px 14px}section{padding:19px 15px}header span{float:none;display:block}.bar{grid-template-columns:118px 1fr 60px;gap:8px;font-size:.77rem}.key{gap:8px;padding:14px 10px}.key span{font-size:.7rem}.key strong{font-size:1.35rem}summary{grid-template-columns:31px 1fr 62px 12px;font-size:.83rem;gap:6px}summary>em{grid-row:2;grid-column:3}summary:after{grid-row:1;grid-column:4}.detail{padding:10px}h2{font-size:1.11rem}small,.muted{font-size:.8rem}}
+@media print{body,main{background:white}main{padding:0}section,details{break-inside:avoid}*{print-color-adjust:exact}summary:after{display:none}.key{color:#fff}}
+</style></head><body><main><header><b>DRIVESCRIPT &nbsp; / &nbsp; M5-v2</b><span>Qwen2.5-1.5B-Instruct · Q4_K_M</span>
+    <h1>노트북에서 음성 명령 하나에 몇 초가 걸릴까?</h1>
+    <p>Ryzen 7 7735U에서 Qwen을 호출한 발화 8개를 측정했다. 8스레드로 실행하고 공통 입력을 재사용하면 응답시간 중앙값이 37.7% 줄었다.</p></header>
+    <section class="key"><div><span>노트북 8스레드</span><strong>10.40초</strong></div>
+    <div><span>8스레드 + 캐시</span><strong>6.48초</strong></div><div><span>호출 시간 단축</span><strong>3.92초</strong></div></section>
+    <section><h2>같은 8개 발화의 Qwen 호출 시간</h2>
+    <p class="muted">중앙값 기준 · 모델 로딩과 예열, 음성 인식, E5 검색 시간 제외</p><div class="bar"><span>Colab CPU · 2스레드</span><div class="track"><span class="other" style="width:100.0000%"></span></div><b>51.48초</b></div><div class="bar"><span>노트북 · 2스레드</span><div class="track"><span class="" style="width:40.9656%"></span></div><b>21.09초</b></div><div class="bar"><span>노트북 · 4스레드</span><div class="track"><span class="" style="width:25.0300%"></span></div><b>12.89초</b></div><div class="bar"><span>노트북 · 8스레드</span><div class="track"><span class="" style="width:20.2043%"></span></div><b>10.40초</b></div><div class="bar"><span>노트북 · 8스레드 + 캐시</span><div class="track"><span class="hot" style="width:12.5904%"></span></div><b>6.48초</b></div><div class="bar"><span>Colab T4 GPU</span><div class="track"><span class="other" style="width:1.7362%"></span></div><b>0.89초</b></div><p class="callout">2스레드로 맞췄을 때 Colab CPU는 51.48초, 노트북은 21.09초가 걸렸다. 노트북에서 8스레드를 쓰면 10.40초로 줄어 Colab CPU와 약 4.9배 차이가 났다.</p></section><section><h2>블루투스 명령 처리에 43초가 걸린 이유</h2>
+    <p>“블루투스 목록에서 마지막 연결 날짜가 가장 먼 휴대폰 하나만 잊어버려 줘.”</p><p class="muted"><i class="legend"></i>입력 처리<i class="legend orange"></i>출력 생성 &nbsp; · &nbsp; 오른쪽 수치는 통신 등 부가 시간을 포함한 전체 호출 시간</p><div class="bar"><span>Colab CPU · 2스레드</span><div class="track"><span style="width:83.3210%"></span><span class="generation" style="width:16.5811%"></span></div><b>43.36초</b></div><div class="bar"><span>노트북 · 8스레드</span><div class="track"><span style="width:13.5145%"></span><span class="generation" style="width:5.0095%"></span></div><b>8.06초</b></div><div class="bar"><span>노트북 · 8스레드 + 캐시</span><div class="track"><span style="width:3.9508%"></span><span class="generation" style="width:4.2388%"></span></div><b>3.58초</b></div><p class="callout">Colab CPU에서 입력 1,077토큰 처리에 36.13초가 걸렸다. 지시문과 차량 상태, 후보 기능이 입력에 포함된다. 노트북에서 캐시를 켜면 예열 때 본 810토큰을 재사용해 입력 처리 시간이 1.71초로 줄었다.</p></section><section><h2>발화마다 달라지는 응답시간과 판정</h2><p class="muted sub">목록은 노트북 8스레드 기준이다. 발화를 펼치면 조건별 시간과 결과가 보인다. T는 스레드 수다.</p><details><summary><span>1-7</span><span>블루투스 목록에서 마지막 연결 날짜가 가장 먼 휴대폰 하나만 잊어버려 줘.</span><b>8.06초</b>
+        <em class="ok">성공</em></summary><div class="detail"><p><b>기대 동작</b> &nbsp; 마지막 연결이 가장 오래된 BT03 한 대 삭제</p>
+        <div class="scroll"><table><thead><tr><th>실행 조건</th><th>호출 시간</th><th>입력 처리</th><th>출력 생성</th><th>재사용 토큰</th><th>생성 토큰</th><th>판정</th></tr></thead><tbody><tr><td>Colab CPU</td><td><b>43.36초</b></td><td>36.13초</td>
+            <td>7.19초</td><td>0</td><td>38</td><td>성공</td></tr><tr><td>노트북 2T</td><td><b>17.75초</b></td><td>15.41초</td>
+            <td>2.30초</td><td>0</td><td>38</td><td>성공</td></tr><tr><td>노트북 4T</td><td><b>11.14초</b></td><td>9.05초</td>
+            <td>2.06초</td><td>0</td><td>38</td><td>성공</td></tr><tr><td>노트북 8T</td><td><b>8.06초</b></td><td>5.86초</td>
+            <td>2.17초</td><td>0</td><td>38</td><td>성공</td></tr><tr><td>노트북 8T + 캐시</td><td><b>3.58초</b></td><td>1.71초</td>
+            <td>1.84초</td><td>810</td><td>38</td><td>성공</td></tr><tr><td>Colab T4</td><td><b>0.58초</b></td><td>0.23초</td>
+            <td>0.33초</td><td>0</td><td>38</td><td>성공</td></tr></tbody></table></div></div></details><details><summary><span>2-8</span><span>노래 볼륨을 열다섯으로 맞추자.</span><b>9.03초</b>
+        <em class="ok">성공</em></summary><div class="detail"><p><b>기대 동작</b> &nbsp; 음량을 15로 설정</p>
+        <div class="scroll"><table><thead><tr><th>실행 조건</th><th>호출 시간</th><th>입력 처리</th><th>출력 생성</th><th>재사용 토큰</th><th>생성 토큰</th><th>판정</th></tr></thead><tbody><tr><td>Colab CPU</td><td><b>43.94초</b></td><td>33.37초</td>
+            <td>10.52초</td><td>0</td><td>67</td><td>성공</td></tr><tr><td>노트북 2T</td><td><b>18.91초</b></td><td>14.44초</td>
+            <td>4.42초</td><td>0</td><td>67</td><td>성공</td></tr><tr><td>노트북 4T</td><td><b>12.12초</b></td><td>8.49초</td>
+            <td>3.59초</td><td>0</td><td>67</td><td>성공</td></tr><tr><td>노트북 8T</td><td><b>9.03초</b></td><td>5.48초</td>
+            <td>3.52초</td><td>0</td><td>67</td><td>성공</td></tr><tr><td>노트북 8T + 캐시</td><td><b>5.62초</b></td><td>2.18초</td>
+            <td>3.42초</td><td>682</td><td>67</td><td>성공</td></tr><tr><td>Colab T4</td><td><b>0.77초</b></td><td>0.22초</td>
+            <td>0.52초</td><td>0</td><td>67</td><td>성공</td></tr></tbody></table></div></div></details><details><summary><span>3-7</span><span>뒷좌석 친구도 같이 들어야 해. 뒤쪽 스피커 소리를 다시 나오게 해 줘.</span><b>11.17초</b>
+        <em class="">상태 불일치</em></summary><div class="detail"><p><b>기대 동작</b> &nbsp; 후석 취침 모드 해제</p>
+        <div class="scroll"><table><thead><tr><th>실행 조건</th><th>호출 시간</th><th>입력 처리</th><th>출력 생성</th><th>재사용 토큰</th><th>생성 토큰</th><th>판정</th></tr></thead><tbody><tr><td>Colab CPU</td><td><b>53.51초</b></td><td>38.07초</td>
+            <td>15.40초</td><td>0</td><td>94</td><td>상태 불일치</td></tr><tr><td>노트북 2T</td><td><b>21.34초</b></td><td>15.20초</td>
+            <td>6.10초</td><td>0</td><td>94</td><td>상태 불일치</td></tr><tr><td>노트북 4T</td><td><b>13.98초</b></td><td>9.08초</td>
+            <td>4.85초</td><td>0</td><td>94</td><td>상태 불일치</td></tr><tr><td>노트북 8T</td><td><b>11.17초</b></td><td>6.00초</td>
+            <td>5.13초</td><td>0</td><td>94</td><td>상태 불일치</td></tr><tr><td>노트북 8T + 캐시</td><td><b>7.31초</b></td><td>2.40초</td>
+            <td>4.88초</td><td>682</td><td>94</td><td>상태 불일치</td></tr><tr><td>Colab T4</td><td><b>1.07초</b></td><td>0.25초</td>
+            <td>0.76초</td><td>0</td><td>94</td><td>상태 불일치</td></tr></tbody></table></div></div></details><details><summary><span>4-10</span><span>에어컨 끄고, 가장 오래 연결 안 한 기기도 목록에서 빼 줘.</span><b>9.64초</b>
+        <em class="">상태 불일치</em></summary><div class="detail"><p><b>기대 동작</b> &nbsp; 에어컨을 끄고 BT02 한 대만 삭제</p>
+        <div class="scroll"><table><thead><tr><th>실행 조건</th><th>호출 시간</th><th>입력 처리</th><th>출력 생성</th><th>재사용 토큰</th><th>생성 토큰</th><th>판정</th></tr></thead><tbody><tr><td>Colab CPU</td><td><b>49.45초</b></td><td>42.11초</td>
+            <td>7.29초</td><td>0</td><td>54</td><td>상태 불일치</td></tr><tr><td>노트북 2T</td><td><b>20.84초</b></td><td>16.88초</td>
+            <td>3.93초</td><td>0</td><td>54</td><td>상태 불일치</td></tr><tr><td>노트북 4T</td><td><b>12.60초</b></td><td>9.80초</td>
+            <td>2.75초</td><td>0</td><td>54</td><td>상태 불일치</td></tr><tr><td>노트북 8T</td><td><b>9.64초</b></td><td>6.58초</td>
+            <td>3.02초</td><td>0</td><td>54</td><td>상태 불일치</td></tr><tr><td>노트북 8T + 캐시</td><td><b>5.66초</b></td><td>2.94초</td>
+            <td>2.69초</td><td>684</td><td>54</td><td>상태 불일치</td></tr><tr><td>Colab T4</td><td><b>0.72초</b></td><td>0.25초</td>
+            <td>0.44초</td><td>0</td><td>54</td><td>상태 불일치</td></tr></tbody></table></div></div></details><details><summary><span>1-8</span><span>갤럭시 S10은 이제 안 써. 연결만 끊지 말고 등록 목록에서도 빼 줘.</span><b>11.77초</b>
+        <em class="">차단</em></summary><div class="detail"><p><b>기대 동작</b> &nbsp; 갤럭시 S10(BT02) 등록 삭제</p>
+        <div class="scroll"><table><thead><tr><th>실행 조건</th><th>호출 시간</th><th>입력 처리</th><th>출력 생성</th><th>재사용 토큰</th><th>생성 토큰</th><th>판정</th></tr></thead><tbody><tr><td>Colab CPU</td><td><b>53.84초</b></td><td>35.04초</td>
+            <td>18.74초</td><td>0</td><td>112</td><td>차단</td></tr><tr><td>노트북 2T</td><td><b>23.02초</b></td><td>15.30초</td>
+            <td>7.69초</td><td>0</td><td>107</td><td>차단</td></tr><tr><td>노트북 4T</td><td><b>14.21초</b></td><td>8.85초</td>
+            <td>5.31초</td><td>0</td><td>107</td><td>차단</td></tr><tr><td>노트북 8T</td><td><b>11.77초</b></td><td>5.87초</td>
+            <td>5.86초</td><td>0</td><td>107</td><td>차단</td></tr><tr><td>노트북 8T + 캐시</td><td><b>8.54초</b></td><td>2.94초</td>
+            <td>5.56초</td><td>597</td><td>112</td><td>차단</td></tr><tr><td>Colab T4</td><td><b>1.09초</b></td><td>0.22초</td>
+            <td>0.84초</td><td>0</td><td>107</td><td>차단</td></tr></tbody></table></div><p>노트북 8스레드에서 차단된 이유는 “동일 이름 등록은 데모에서 금지”였다.</p></div></details><details><summary><span>2-11</span><span>5만큼 빼는 게 아니라 볼륨 표시가 5가 되게 해 줘.</span><b>8.37초</b>
+        <em class="">상태 불일치</em></summary><div class="detail"><p><b>기대 동작</b> &nbsp; 음량을 5로 설정</p>
+        <div class="scroll"><table><thead><tr><th>실행 조건</th><th>호출 시간</th><th>입력 처리</th><th>출력 생성</th><th>재사용 토큰</th><th>생성 토큰</th><th>판정</th></tr></thead><tbody><tr><td>Colab CPU</td><td><b>41.53초</b></td><td>37.12초</td>
+            <td>4.38초</td><td>0</td><td>35</td><td>재질문</td></tr><tr><td>노트북 2T</td><td><b>18.66초</b></td><td>15.57초</td>
+            <td>3.04초</td><td>0</td><td>41</td><td>재질문</td></tr><tr><td>노트북 4T</td><td><b>10.80초</b></td><td>9.16초</td>
+            <td>1.59초</td><td>0</td><td>33</td><td>상태 불일치</td></tr><tr><td>노트북 8T</td><td><b>8.37초</b></td><td>6.51초</td>
+            <td>1.81초</td><td>0</td><td>33</td><td>상태 불일치</td></tr><tr><td>노트북 8T + 캐시</td><td><b>4.20초</b></td><td>2.09초</td>
+            <td>2.06초</td><td>757</td><td>38</td><td>재질문</td></tr><tr><td>Colab T4</td><td><b>0.57초</b></td><td>0.23초</td>
+            <td>0.31초</td><td>0</td><td>38</td><td>재질문</td></tr></tbody></table></div><p>노트북 8스레드에서 캐시를 끄면 음량 10을 제안했고 켜면 되물었다. 두 결과 모두 정답과 달랐다.</p></div></details><details><summary><span>3-8</span><span>후석 취침 기능 부탁해. 앞에서 듣던 곡은 계속 틀어 둬.</span><b>11.37초</b>
+        <em class="">상태 불일치</em></summary><div class="detail"><p><b>기대 동작</b> &nbsp; 후석 취침 모드 활성화</p>
+        <div class="scroll"><table><thead><tr><th>실행 조건</th><th>호출 시간</th><th>입력 처리</th><th>출력 생성</th><th>재사용 토큰</th><th>생성 토큰</th><th>판정</th></tr></thead><tbody><tr><td>Colab CPU</td><td><b>55.56초</b></td><td>40.03초</td>
+            <td>15.49초</td><td>0</td><td>94</td><td>상태 불일치</td></tr><tr><td>노트북 2T</td><td><b>22.50초</b></td><td>15.43초</td>
+            <td>7.05초</td><td>0</td><td>94</td><td>상태 불일치</td></tr><tr><td>노트북 4T</td><td><b>13.17초</b></td><td>9.44초</td>
+            <td>3.70초</td><td>0</td><td>94</td><td>상태 불일치</td></tr><tr><td>노트북 8T</td><td><b>11.37초</b></td><td>6.17초</td>
+            <td>5.16초</td><td>0</td><td>94</td><td>상태 불일치</td></tr><tr><td>노트북 8T + 캐시</td><td><b>7.38초</b></td><td>2.67초</td>
+            <td>4.68초</td><td>684</td><td>94</td><td>상태 불일치</td></tr><tr><td>Colab T4</td><td><b>1.02초</b></td><td>0.23초</td>
+            <td>0.75초</td><td>0</td><td>94</td><td>상태 불일치</td></tr></tbody></table></div></div></details><details><summary><span>4-13</span><span>‘동승자 폰’을 블루투스 목록에 넣고, 뒤에서도 다시 음악이 나오게 해 줘.</span><b>16.02초</b>
+        <em class="">차단</em></summary><div class="detail"><p><b>기대 동작</b> &nbsp; 동승자 폰을 등록하고 후석 취침 모드 해제</p>
+        <div class="scroll"><table><thead><tr><th>실행 조건</th><th>호출 시간</th><th>입력 처리</th><th>출력 생성</th><th>재사용 토큰</th><th>생성 토큰</th><th>판정</th></tr></thead><tbody><tr><td>Colab CPU</td><td><b>67.41초</b></td><td>38.29초</td>
+            <td>29.08초</td><td>0</td><td>187</td><td>차단</td></tr><tr><td>노트북 2T</td><td><b>31.85초</b></td><td>15.67초</td>
+            <td>16.15초</td><td>0</td><td>215</td><td>차단</td></tr><tr><td>노트북 4T</td><td><b>15.70초</b></td><td>8.82초</td>
+            <td>6.86초</td><td>0</td><td>180</td><td>차단</td></tr><tr><td>노트북 8T</td><td><b>16.02초</b></td><td>6.53초</td>
+            <td>9.45초</td><td>0</td><td>187</td><td>차단</td></tr><tr><td>노트북 8T + 캐시</td><td><b>13.16초</b></td><td>2.86초</td>
+            <td>10.27초</td><td>684</td><td>187</td><td>차단</td></tr><tr><td>Colab T4</td><td><b>1.80초</b></td><td>0.24초</td>
+            <td>1.53초</td><td>0</td><td>188</td><td>차단</td></tr></tbody></table></div><p>노트북 8스레드에서 차단된 이유는 “동일 이름 등록은 데모에서 금지”였다.</p></div></details></section><footer><p><b>표본과 해석</b> &nbsp; 신규 80개 중 T4의 M5-v2에서 Qwen을 호출한 47개가 대상이다. 네 가지 기능 유형에서 처음 두 문항씩을 택해, 조건마다 1회 측정했다. 8스레드에서 캐시 사용 전후 성공은 각각 2/8건이었다. 전체 80건의 T4 성공은 48건이다.</p>
+    <p><b>측정 범위</b> &nbsp; 노트북은 T4의 E5 후보를 고정하고 Qwen을 새로 실행했다. Colab CPU는 80/80건이 끝난 당시의 동일 발화를 사용했다. 장비, 운영체제와 실행 순서는 다르다. 캐시의 효과는 직전 요청과 겹치는 입력 길이에 따라 달라진다.</p>
+    <p>DriveScript &nbsp; / &nbsp; llama.cpp b13171 &nbsp; / &nbsp; Windows 11 · AMD Ryzen 7 7735U &nbsp; / &nbsp; Colab · Intel Xeon 2.00 GHz, Tesla T4</p></footer></main></body></html>

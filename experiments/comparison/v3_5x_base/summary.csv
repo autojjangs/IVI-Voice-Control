@@ -1,0 +1,2 @@
+﻿method,complete,first_n,first_success,first_pct,first_wrong,first_clarify,first_blocked,first_bad_json,all_success,all_n,median_ms,mean_ms,p95_ms,slm_calls,slm_call_pct,mean_prompt_tokens_per_call,mean_completion_tokens_per_call
+M1,True,100,44,44.0,5,51,0,0,220,500,0.817,0.97,1.98,0,0.0,,

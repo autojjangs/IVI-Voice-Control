@@ -1,0 +1,7 @@
+__pycache__/
+.ipynb_checkpoints/
+DriveScript_Colab/
+*.gguf
+*.onnx
+*.journal
+*.part
